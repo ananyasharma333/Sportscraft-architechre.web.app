@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportsCraft Architect | AI Database Specialist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.5);
+            --accent: #10b981;
+            --bg-dark: #020617;
+        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-dark); }
+        .code-font { font-family: 'Fira Code', monospace; }
+        .glass { 
+            background: rgba(15, 23, 42, 0.6); 
+            backdrop-filter: blur(16px); 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+        }
+        .glass-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .animate-shimmer {
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+        
+        .notification {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            z-index: 100;
+            transform: translateY(150%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .notification.show { transform: translateY(0); }
+        
+        /* Prism overrides */
+        pre[class*="language-"] {
+            background: transparent !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        code[class*="language-"] {
+            text-shadow: none !important;
+            font-family: 'Fira Code', monospace !important;
+        }
+        .example-btn {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s;
+        }
+        .example-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex flex-col selection:bg-blue-500/30">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800/50 p-5 glass sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="relative">
+                    <div class="absolute -inset-1 bg-blue-500 rounded-lg blur opacity-25"></div>
+                    <div class="relative p-2.5 bg-slate-900 rounded-lg border border-slate-700">
+                        <i data-lucide="shield-check" class="text-blue-400 w-6 h-6"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight gradient-text">SportsCraft Architect</h1>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-[0.2em] font-semibold">AI Database Infrastructure</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <div class="relative flex-1 md:flex-none">
+                    <i data-lucide="key" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i>
+                    <input type="password" id="apiKey" oninput="saveKey()" placeholder="Gemini API Key" 
+                        class="bg-slate-900/80 border border-slate-700/50 rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all w-full md:w-72 placeholder:text-slate-600">
+                </div>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" class="p-2 text-slate-400 hover:text-white transition-colors" title="Get API Key">
+                    <i data-lucide="external-link" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl mx-auto w-full p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 my-4">
+        <!-- Input Section -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            <div class="glass-card p-6 rounded-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <i data-lucide="terminal" class="w-24 h-24"></i>
+                </div>
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="message-square" class="text-blue-400 w-5 h-5"></i>
+                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">Requirements Specification</label>
+                </div>
+                <textarea id="promptInput" rows="14" 
+                    class="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-5 text-slate-100 focus:outline-none focus:border-blue-500/50 transition-all resize-none code-font text-sm leading-relaxed custom-scrollbar" 
+                    placeholder="Describe your tournament ecosystem...&#10;&#10;Example: Create a high-performance database schema for a global e-sports league. Track teams, matches, player K/D ratios, map-specific win rates, and real-time sponsorship payouts."></textarea>
+                
+                <button onclick="generateSchema()" id="generateBtn" 
+                    class="mt-6 w-full group relative overflow-hidden bg-blue-600 hover:bg-blue-500 py-4 rounded-xl font-bold text-white shadow-[0_0_20px_rgba(37,99,235,0.3)] transition-all flex items-center justify-center gap-3">
+                    <div class="absolute inset-0 animate-shimmer pointer-events-none"></div>
+                    <i data-lucide="sparkles" class="w-5 h-5 group-hover:rotate-12 transition-transform"></i>
+                    <span>Generate SQL Architecture</span>
+                </button>
+
+                <!-- Instructional Tip -->
+                <div class="mt-6 p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-start gap-3">
+                    <i data-lucide="info" class="text-blue-400 w-5 h-5 shrink-0 mt-0.5"></i>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        <strong class="text-blue-400">Pro Tip:</strong> Describe your tables, relationships (1:1, 1:M, M:M), and constraints in plain English. The more detail, the better the normalization!
+                    </p>
+                </div>
+
+                <!-- Examples -->
+                <div class="mt-6">
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-3">Quick Templates</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="loadExample('ecom')" class="example-btn px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white">🛍️ E-Commerce</button>
+                        <button onclick="loadExample('sports')" class="example-btn px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white">🏆 Tournament</button>
+                        <button onclick="loadExample('library')" class="example-btn px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white">📚 Library</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="statusMessage" class="hidden glass p-4 rounded-xl border-l-4 border-blue-500 flex items-center gap-4 animate-pulse">
+                <div class="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent"></div>
+                <p class="text-sm font-medium text-blue-400">Architecting 3NF Relational Schema...</p>
+            </div>
+        </div>
+
+        <!-- Output Section -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            <div class="glass-card p-6 rounded-2xl flex-1 flex flex-col relative">
+                <div class="flex justify-between items-center mb-5">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                        <h2 class="text-sm font-bold uppercase tracking-widest text-slate-300">Normalized SQL Output</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="copySql()" class="p-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-all" title="Copy SQL">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative flex-1 group min-h-[300px]">
+                    <div id="sqlOutputContainer" class="absolute inset-0 bg-slate-950/80 border border-slate-800/50 rounded-xl p-6 overflow-auto custom-scrollbar">
+                        <pre><code id="sqlOutput" class="language-sql">-- Describe your system on the left to generate SQL...</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="brain-circuit" class="text-emerald-400 w-5 h-5"></i>
+                    <h2 class="text-xs font-bold uppercase tracking-widest text-slate-300">Design Rationales & Logic</h2>
+                </div>
+                <div id="logicOutput" class="text-slate-400 text-sm leading-relaxed min-h-[60px]">
+                    The AI Architect will analyze your requirements and explain the normalization strategy, indexing decisions, and relational constraints here.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-12 p-12 border-t border-slate-900/50 bg-slate-950/30">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 mb-12 text-left">
+            <div>
+                <h3 class="text-blue-400 font-bold mb-4 flex items-center gap-2">
+                    <i data-lucide="target" class="w-4 h-4"></i> The Problem
+                </h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Bridging the gap between business logic and database schema design. Many developers spend hours manually normalizing tables—SportsCraft automates 3NF architecture in seconds.
+                </p>
+            </div>
+            <div>
+                <h3 class="text-emerald-400 font-bold mb-4 flex items-center gap-2">
+                    <i data-lucide="cpu" class="w-4 h-4"></i> The Tech
+                </h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Powered by <span class="text-slate-200">Gemini 3 Flash</span> for lightning-fast inference and logic reasoning. Hosted on <span class="text-slate-200">Firebase</span> for high availability and global delivery.
+                </p>
+            </div>
+            <div>
+                <h3 class="text-purple-400 font-bold mb-4 flex items-center gap-2">
+                    <i data-lucide="rocket" class="w-4 h-4"></i> The Future
+                </h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    Upcoming features include live ER Diagram visualization, PDF architectural reports, and direct export to Prisma/TypeORM schemas.
+                </p>
+            </div>
+        </div>
+        <p class="text-slate-600 text-[10px] uppercase tracking-[0.4em] text-center pt-8 border-t border-slate-900">
+            &copy; 2026 SportsCraft AI &bull; Built for Excellence
+        </p>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="notification glass border-l-4 border-blue-500 flex items-center gap-3">
+        <i data-lucide="check-circle" class="text-blue-400 w-5 h-5"></i>
+        <span id="toastMessage" class="text-sm font-medium">Copied to clipboard</span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // PASTE YOUR KEY HERE TO HARDCODE IT
+        const DEFAULT_API_KEY = "AIzaSyCr9KB7Kmn_n4Z7DoiZVsmJoihKChMfSCQ"; 
+
+        // Load key on startup
+        window.onload = () => {
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey) {
+                document.getElementById('apiKey').value = savedKey;
+            } else if (DEFAULT_API_KEY !== "YOUR_KEY_HERE") {
+                document.getElementById('apiKey').value = DEFAULT_API_KEY;
+                saveKey();
+            }
+        };
+
+        function saveKey() {
+            const key = document.getElementById('apiKey').value;
+            localStorage.setItem('gemini_api_key', key);
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.innerText = message;
+            toast.classList.toggle('border-blue-500', !isError);
+            toast.classList.toggle('border-red-500', isError);
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        async function generateSchema() {
+            const apiKey = document.getElementById('apiKey').value;
+            const prompt = document.getElementById('promptInput').value;
+            const btn = document.getElementById('generateBtn');
+            const status = document.getElementById('statusMessage');
+            const sqlOutput = document.getElementById('sqlOutput');
+            const logicOutput = document.getElementById('logicOutput');
+
+            if (!apiKey) return showToast("Please provide a Gemini API Key.", true);
+            if (!prompt) return showToast("Please enter your tournament requirements.", true);
+
+            // UI State: Loading
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            status.classList.remove('hidden');
+            sqlOutput.innerText = "-- Analyzing requirements and generating architecture...";
+            logicOutput.innerHTML = `<div class="flex items-center gap-2 text-blue-400"><div class="animate-spin h-3 w-3 border-2 border-blue-400 border-t-transparent rounded-full"></div> Thinking...</div>`;
+
+            const systemInstruction = `Role: Senior Database Architect & Tournament Logic Specialist.
+Objective: Convert natural language tournament requirements into normalized SQL (DDL).
+Constraints:
+1. Output format: STRICT JSON ONLY. 
+2. JSON Schema: { "sql": "string", "logic_summary": "string", "tables": ["string"] }
+3. SQL Standard: PostgreSQL. Ensure 3NF.
+4. Default to scalable relational patterns (e.g., junction tables for M:M).
+5. NO prose outside JSON block. Use double quotes for JSON keys and strings.`;
+
+            try {
+                // Using Gemini 3 Flash API with system_instruction support
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        system_instruction: {
+                            parts: [{ text: systemInstruction }]
+                        },
+                        contents: [{
+                            role: "user",
+                            parts: [{ text: `User Requirement: ${prompt}` }]
+                        }],
+                        generationConfig: {
+                            response_mime_type: "application/json"
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || `API Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (!data.candidates || data.candidates.length === 0) {
+                    throw new Error("No response from AI. The content might have been blocked.");
+                }
+
+                const rawText = data.candidates[0].content.parts[0].text;
+                // Robust JSON extraction
+                const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                const cleanedText = jsonMatch ? jsonMatch[0] : rawText;
+                const result = JSON.parse(cleanedText);
+
+                // UI State: Success
+                sqlOutput.innerText = result.sql;
+                logicOutput.innerText = result.logic_summary;
+                
+                // Trigger Prism Highlighting
+                Prism.highlightElement(sqlOutput);
+                
+                // Visual feedback
+                sqlOutput.parentElement.classList.add('animate-pulse');
+                setTimeout(() => sqlOutput.parentElement.classList.remove('animate-pulse'), 1000);
+                showToast("Schema generated successfully!");
+
+            } catch (error) {
+                console.error("Architect Error:", error);
+                sqlOutput.innerText = `-- Error: ${error.message}\n\nTroubleshooting:\n1. Verify your Gemini API Key.\n2. Ensure the key has access to 'gemini-3-flash'.\n3. Check your internet connection.`;
+                logicOutput.innerHTML = `<span class="text-red-400">Deployment Error: ${error.message}</span>`;
+                showToast("Generation failed. Check the error log.", true);
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                status.classList.add('hidden');
+            }
+        }
+
+        function copySql() {
+            const text = document.getElementById('sqlOutput').innerText;
+            if (text.startsWith('--')) return showToast("No SQL to copy.", true);
+            navigator.clipboard.writeText(text);
+            showToast("SQL Schema copied to clipboard!");
+        }
+
+        function loadExample(type) {
+            const input = document.getElementById('promptInput');
+            const examples = {
+                ecom: "Create a scalable schema for a multi-vendor e-commerce platform. Include users, products, categories, orders, line items, and payment status. Use junction tables for product categories.",
+                sports: "Architect a database for a global tennis tournament. Track players, rankings, tournament draws (rounds), matches, sets, and real-time scores. Ensure 3NF normalization.",
+                library: "Design a system for a university library. Track books, authors, genres, student borrowings, return deadlines, and late fee calculations. Include a table for fine payments."
+            };
+            input.value = examples[type];
+            showToast("Template loaded!");
+        }
+    </script>
+</body>
+</html>
